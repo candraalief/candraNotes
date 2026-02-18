@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <h2>Dashboard</h2>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+
+    <div class="grid">
+
+        <!-- DEADLINE SECTION -->
+        <div class="card">
+            <h3>Tambah Deadline</h3>
+            <form method="POST" action="/deadline/create">
+                <input type="text" name="title" placeholder="Judul" required>
+                <input type="text" name="description" placeholder="Deskripsi">
+                <input type="date" name="date" required>
+                <input type="time" name="time">
+                <button type="submit">Tambah</button>
+            </form>
+
+            <hr>
+
+            <h3>Daftar Deadline</h3>
+
+            {% for d in deadlines %}
+            <div class="item">
+                <b>{{ d[1] }}</b> ({{ d[3] }} {{ d[4] }})
+                <p>{{ d[2] }}</p>
+                <span class="{{ 'done' if d[5]=='Selesai' else 'pending' }}">
+                    {{ d[5] }}
+                </span>
+                <br>
+                <a href="/deadline/toggle/{{ d[0] }}">Toggle</a> |
+                <a href="/deadline/delete/{{ d[0] }}">Delete</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- NOTES SECTION -->
+        <div class="card">
+            <h3>Notes Rahasia</h3>
+
+            {% if not note_access %}
+            <form method="POST" action="/note-password">
+                <input type="password" name="password" placeholder="Password Notes">
+                <button type="submit">Buka</button>
+            </form>
+            {% else %}
+
+            <form method="POST" action="/notes/create">
+                <input type="text" name="title" placeholder="Judul Note" required>
+                <textarea name="content" placeholder="Isi note..." required></textarea>
+                <button type="submit">Tambah Note</button>
+            </form>
+
+            <hr>
+
+            {% for n in notes %}
+            <div class="item">
+                <b>{{ n[1] }}</b>
+                <p>{{ n[2] }}</p>
+                <a href="/notes/delete/{{ n[0] }}">Delete</a>
+            </div>
+            {% endfor %}
+
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
